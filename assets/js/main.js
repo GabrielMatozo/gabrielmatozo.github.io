@@ -2,7 +2,24 @@
   'use strict';
 
   const THEME_KEY = 'gm-theme';
-  const MOBILE_BREAKPOINT = 768;
+  const MOBILE_BREAKPOINT = 920;
+  const cfg = window.PORTFOLIO_CONFIG || {};
+  const storage = cfg.storage || {
+    get(key, area = 'local') {
+      try {
+        return (area === 'session' ? window.sessionStorage : window.localStorage).getItem(key);
+      } catch (e) {
+        return null;
+      }
+    },
+    set(key, value, area = 'local') {
+      try {
+        (area === 'session' ? window.sessionStorage : window.localStorage).setItem(key, value);
+      } catch (e) {
+        /* ignore restricted storage */
+      }
+    }
+  };
 
   const navToggle = document.getElementById('nav-toggle');
   const navDrawer = document.getElementById('nav-drawer');
@@ -18,37 +35,51 @@
   const prefersReducedMotion = () =>
     Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  function safeStorageGet(key) {
-    try {
-      return localStorage.getItem(key);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function safeStorageSet(key, value) {
-    try {
-      localStorage.setItem(key, value);
-    } catch (e) {
-      /* ignore restricted storage */
-    }
-  }
-
   function t(key) {
     return window.i18n ? window.i18n.t(key) : key;
   }
 
+  function normalizeText(value) {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[-_./]+/g, ' ')
+      .trim();
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   function withViewTransition(fn) {
     if (typeof document.startViewTransition === 'function' && !prefersReducedMotion()) {
-      document.startViewTransition(fn);
+      try {
+        const vt = document.startViewTransition(fn);
+        if (vt && vt.ready && typeof vt.ready.catch === 'function') vt.ready.catch(() => {});
+        if (vt && vt.finished && typeof vt.finished.catch === 'function') vt.finished.catch(() => {});
+      } catch (e) {
+        fn();
+      }
     } else {
       fn();
     }
   }
 
-  // OS-aware shortcut label
+  // OS-aware shortcut label (exclude iPhone/iPad/iPod)
   if (cmdKbd) {
-    const isMac = /mac/i.test(navigator.platform || navigator.userAgent || '');
+    const uaDataPlatform = navigator.userAgentData && navigator.userAgentData.platform;
+    const ua = navigator.userAgent || '';
+    const isAppleMobile = /iphone|ipad|ipod/i.test(ua);
+    const isMac = uaDataPlatform
+      ? /mac/i.test(uaDataPlatform)
+      : !isAppleMobile && /macintosh|mac os x/i.test(ua);
     cmdKbd.textContent = isMac ? '⌘K' : 'Ctrl K';
   }
 
@@ -78,33 +109,46 @@
     ta.value = text;
     ta.setAttribute('readonly', '');
     ta.style.position = 'fixed';
+    ta.style.top = '0';
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
     ta.select();
     let ok = false;
     try {
       ok = document.execCommand('copy');
-      if (ok) showToast(t('toast_copied'));
     } catch (e) {
       ok = false;
     }
     ta.remove();
+    showToast(t(ok ? 'toast_copied' : 'toast_copy_error'));
     return ok;
   }
 
   document.querySelectorAll('[data-copy]').forEach((btn) => {
     let resetTimer = null;
+    btn.dataset.copied = 'false';
+
     btn.addEventListener('click', async () => {
       const value = btn.getAttribute('data-copy');
       if (!value) return;
       const copied = await copyText(value);
       if (!copied) return;
       const labelEl = btn.querySelector('.copy-hint') || btn;
+      btn.dataset.copied = 'true';
       labelEl.textContent = t('action_copied');
       if (resetTimer) clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
+        btn.dataset.copied = 'false';
         labelEl.textContent = t('action_copy');
       }, 1800);
+    });
+  });
+
+  document.addEventListener('portfolio:langchange', () => {
+    document.querySelectorAll('[data-copy]').forEach((btn) => {
+      const labelEl = btn.querySelector('.copy-hint') || btn;
+      labelEl.textContent = t(btn.dataset.copied === 'true' ? 'action_copied' : 'action_copy');
     });
   });
 
@@ -124,8 +168,9 @@
   // Theme toggle with View Transitions API + mobile browser theme-color sync
   function syncThemeColorMeta(theme) {
     const metaTheme = document.getElementById('meta-theme-color');
+    const colors = cfg.themeColors || { dark: '#0b0d12', light: '#f6f7f8' };
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f6f7f8' : '#0b0d12');
+      metaTheme.setAttribute('content', theme === 'light' ? colors.light : colors.dark);
     }
   }
 
@@ -135,7 +180,7 @@
     withViewTransition(() => {
       document.documentElement.setAttribute('data-theme', next);
       syncThemeColorMeta(next);
-      safeStorageSet(THEME_KEY, next);
+      storage.set(THEME_KEY, next, 'local');
     });
   }
 
@@ -146,7 +191,7 @@
   if (window.matchMedia) {
     const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: light)');
     const handleSchemeChange = (e) => {
-      if (safeStorageGet(THEME_KEY)) return;
+      if (storage.get(THEME_KEY, 'local')) return;
       const next = e.matches ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       syncThemeColorMeta(next);
@@ -156,7 +201,7 @@
     }
   }
 
-  // Interactive Blueprint Tabs
+  // Interactive Blueprint Tabs (progressive enhancement: panels start visible without JS)
   const bpTabs = Array.from(document.querySelectorAll('.blueprint__node[role="tab"]'));
   const bpPanels = Array.from(document.querySelectorAll('.blueprint__panel[role="tabpanel"]'));
 
@@ -173,35 +218,37 @@
     }
   }
 
-  bpTabs.forEach((tab, idx) => {
-    tab.tabIndex = idx === 0 ? 0 : -1;
-    tab.addEventListener('click', () => selectBlueprintTab(idx));
-    tab.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-        e.preventDefault();
-        selectBlueprintTab((idx + 1) % bpTabs.length, true);
-      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        selectBlueprintTab((idx - 1 + bpTabs.length) % bpTabs.length, true);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        selectBlueprintTab(0, true);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        selectBlueprintTab(bpTabs.length - 1, true);
-      }
+  if (bpTabs.length > 0) {
+    selectBlueprintTab(0);
+    bpTabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => selectBlueprintTab(idx));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+          e.preventDefault();
+          selectBlueprintTab((idx + 1) % bpTabs.length, true);
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          selectBlueprintTab((idx - 1 + bpTabs.length) % bpTabs.length, true);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          selectBlueprintTab(0, true);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          selectBlueprintTab(bpTabs.length - 1, true);
+        }
+      });
     });
-  });
+  }
 
-  // Automatic GitHub Public Repositories (static snapshot + live refresh with sessionStorage cache)
+  // Automatic GitHub Public Repositories (static snapshot + session cache + live refresh)
   const projectsGrid = document.getElementById('projects-grid');
 
   function sanitizeUrl(url) {
     try {
       const parsed = new URL(url);
-      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '#';
+      return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : '';
     } catch (e) {
-      return '#';
+      return '';
     }
   }
 
@@ -211,27 +258,43 @@
     const clean = (Array.isArray(rawRepos) ? rawRepos : [])
       .filter((r) => r && !r.fork && !r.archived && !r.private)
       .filter((r) => String(r.name || '').toLowerCase() !== ownerLower)
-      .map((r) => ({
-        name: String(r.name || ''),
-        html_url: sanitizeUrl(r.html_url || ''),
-        homepage: r.homepage ? sanitizeUrl(r.homepage) : '',
-        description: String(r.description || ''),
-        language: String(r.language || ''),
-        topics: Array.isArray(r.topics) ? r.topics.slice(0, 5).map(String) : [],
-        stargazers_count: Number(r.stargazers_count) || 0,
-        forks_count: Number(r.forks_count) || 0,
-        pushed_at: String(r.pushed_at || r.updated_at || '').slice(0, 10)
-      }));
+      .map((r) => {
+        const pushedFull = String(r.pushed_at || r.updated_at || '');
+        return {
+          name: String(r.name || ''),
+          html_url: sanitizeUrl(r.html_url || ''),
+          homepage: r.homepage ? sanitizeUrl(r.homepage) : '',
+          description: String(r.description || '').trim(),
+          language: String(r.language || ''),
+          topics: Array.isArray(r.topics) ? r.topics.slice(0, 5).map(String) : [],
+          stargazers_count: Number(r.stargazers_count) || 0,
+          forks_count: Number(r.forks_count) || 0,
+          pushed_at: pushedFull.slice(0, 10),
+          _pushed_full: pushedFull
+        };
+      });
 
     const others = clean
       .filter((r) => r.name.toLowerCase() !== portfolioName)
-      .sort((a, b) => (b.stargazers_count - a.stargazers_count) || b.pushed_at.localeCompare(a.pushed_at));
+      .sort(
+        (a, b) =>
+          (b.stargazers_count - a.stargazers_count) ||
+          b._pushed_full.localeCompare(a._pushed_full) ||
+          a.name.localeCompare(b.name)
+      );
     const siteRepo = clean.filter((r) => r.name.toLowerCase() === portfolioName);
-    return others.concat(siteRepo).slice(0, 6);
+    return others
+      .concat(siteRepo)
+      .slice(0, 6)
+      .map(({ _pushed_full, ...rest }) => rest);
   }
 
   let loadedRepos = null;
   let lastReposHash = '';
+
+  function formatRepoCount(count, oneKey, manyKey) {
+    return `${count} ${t(count === 1 ? oneKey : manyKey)}`;
+  }
 
   function renderRepos(repos, force = false) {
     if (!projectsGrid || !Array.isArray(repos) || repos.length === 0) return;
@@ -239,7 +302,9 @@
     if (!force && nextHash === lastReposHash) return;
     lastReposHash = nextHash;
     loadedRepos = repos;
-    const ownerLower = String((window.PORTFOLIO_CONFIG && window.PORTFOLIO_CONFIG.githubUser) || '').toLowerCase();
+    projectsGrid.dataset.count = String(repos.length);
+
+    const ownerLower = String(cfg.githubUser || '').toLowerCase();
     const portfolioName = `${ownerLower}.github.io`;
 
     projectsGrid.textContent = '';
@@ -277,17 +342,22 @@
 
       const title = document.createElement('h3');
       title.className = 'repo-card__title';
-      const link = document.createElement('a');
-      link.href = repo.html_url;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = repo.name;
-      title.appendChild(link);
+      if (repo.html_url) {
+        const link = document.createElement('a');
+        link.href = repo.html_url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = repo.name;
+        title.appendChild(link);
+      } else {
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = repo.name;
+        title.appendChild(nameSpan);
+      }
       titleRow.appendChild(title);
 
       if (
         repo.homepage &&
-        repo.homepage !== '#' &&
         repo.homepage !== repo.html_url &&
         repo.name.toLowerCase() !== portfolioName
       ) {
@@ -317,12 +387,12 @@
         meta.className = 'repo-card__meta';
         if (repo.stargazers_count > 0) {
           const stars = document.createElement('span');
-          stars.textContent = `${repo.stargazers_count} ${t('projects_stars')}`;
+          stars.textContent = formatRepoCount(repo.stargazers_count, 'projects_star_one', 'projects_star_many');
           meta.appendChild(stars);
         }
         if (repo.forks_count > 0) {
           const forks = document.createElement('span');
-          forks.textContent = `${repo.forks_count} ${t('projects_forks')}`;
+          forks.textContent = formatRepoCount(repo.forks_count, 'projects_fork_one', 'projects_fork_many');
           meta.appendChild(forks);
         }
         card.appendChild(meta);
@@ -344,16 +414,30 @@
   }
 
   async function initProjects() {
-    if (!projectsGrid || !window.PORTFOLIO_CONFIG) return;
-    const owner = window.PORTFOLIO_CONFIG.githubUser || 'GabrielMatozo';
-    const snapshotUrl = window.PORTFOLIO_CONFIG.reposSnapshotUrl;
+    if (!projectsGrid || !cfg.githubUser) return;
+    const owner = cfg.githubUser;
+    const snapshotUrl = cfg.reposSnapshotUrl;
     const cacheKey = `gh-repos-v3-${owner}`;
     const cacheTtlMs = 15 * 60 * 1000;
 
-    // 1. Fast static snapshot (generated by GitHub Actions, zero rate limit)
+    // 1. Check session cache first to avoid unnecessary network fetches
+    const rawCache = storage.get(cacheKey, 'session');
+    if (rawCache) {
+      try {
+        const parsed = JSON.parse(rawCache);
+        if (parsed && Array.isArray(parsed.repos) && (Date.now() - parsed.ts) < cacheTtlMs) {
+          renderRepos(parsed.repos);
+          return;
+        }
+      } catch (e) {
+        /* ignore malformed cache */
+      }
+    }
+
+    // 2. Fast static snapshot (generated by GitHub Actions, zero rate limit)
     if (snapshotUrl) {
       try {
-        const snapRes = await fetch(snapshotUrl);
+        const snapRes = await fetchWithTimeout(snapshotUrl, {}, 6000);
         if (snapRes.ok) {
           const snap = await snapRes.json();
           const snapRepos = normalizeRepos(snap.repos, owner);
@@ -364,33 +448,19 @@
       }
     }
 
-    // 2. Check session cache before hitting live GitHub API
-    try {
-      const rawCache = sessionStorage.getItem(cacheKey);
-      if (rawCache) {
-        const parsed = JSON.parse(rawCache);
-        if (parsed && Array.isArray(parsed.repos) && (Date.now() - parsed.ts) < cacheTtlMs) {
-          renderRepos(parsed.repos);
-          return;
-        }
-      }
-    } catch (e) {
-      /* ignore restricted storage */
-    }
-
     // 3. Live GitHub API refresh for newly created public repos
     try {
-      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=owner&sort=pushed&per_page=100`);
+      const res = await fetchWithTimeout(
+        `https://api.github.com/users/${encodeURIComponent(owner)}/repos?type=owner&sort=pushed&per_page=100`,
+        {},
+        8000
+      );
       if (!res.ok) return;
       const data = await res.json();
       const liveRepos = normalizeRepos(data, owner);
       if (liveRepos.length > 0) {
         renderRepos(liveRepos);
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), repos: liveRepos }));
-        } catch (e) {
-          /* ignore */
-        }
+        storage.set(cacheKey, JSON.stringify({ ts: Date.now(), repos: liveRepos }), 'session');
       }
     } catch (e) {
       /* silently keep snapshot */
@@ -402,12 +472,24 @@
     if (loadedRepos) renderRepos(loadedRepos, true);
   });
 
-  // Mobile navigation drawer with accessible focus trap + inert
+  // Mobile navigation drawer with accessible focus trap + inert on background
+  let closeMenuIfOpen = () => {};
   if (navToggle && navDrawer) {
+    const siteHeader = document.getElementById('header');
     const overlay = document.createElement('div');
     overlay.className = 'nav__overlay';
     overlay.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(overlay);
+    if (siteHeader) {
+      siteHeader.appendChild(overlay);
+    } else {
+      document.body.appendChild(overlay);
+    }
+
+    const bgRegions = [
+      document.querySelector('main'),
+      document.querySelector('footer'),
+      backToTop
+    ].filter(Boolean);
 
     let isMenuOpen = false;
     let lastFocused = null;
@@ -416,6 +498,12 @@
 
     function syncDrawerInert() {
       navDrawer.inert = isMobileViewport() && !isMenuOpen;
+    }
+
+    function setBackgroundInert(state) {
+      bgRegions.forEach((el) => {
+        el.inert = state;
+      });
     }
 
     function getTrapElements() {
@@ -453,14 +541,15 @@
       isMenuOpen = true;
       lastFocused = document.activeElement;
       navDrawer.inert = false;
+      setBackgroundInert(true);
       navToggle.classList.add('nav__toggle--active');
       navDrawer.classList.add('nav__drawer--open');
       overlay.classList.add('nav__overlay--visible');
-      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
       updateToggleAria();
       document.addEventListener('keydown', handleKeydown);
       const firstLink = navDrawer.querySelector('.nav__link');
-      if (firstLink) firstLink.focus();
+      if (firstLink) firstLink.focus({ preventScroll: true });
     }
 
     function closeMenu(restoreFocus = true) {
@@ -469,7 +558,8 @@
       navToggle.classList.remove('nav__toggle--active');
       navDrawer.classList.remove('nav__drawer--open');
       overlay.classList.remove('nav__overlay--visible');
-      document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
+      setBackgroundInert(false);
       updateToggleAria();
       document.removeEventListener('keydown', handleKeydown);
       syncDrawerInert();
@@ -478,6 +568,10 @@
       }
       lastFocused = null;
     }
+
+    closeMenuIfOpen = () => {
+      if (isMenuOpen) closeMenu(false);
+    };
 
     navToggle.addEventListener('click', () => (isMenuOpen ? closeMenu() : openMenu()));
     overlay.addEventListener('click', () => closeMenu());
@@ -495,55 +589,99 @@
     syncDrawerInert();
   }
 
-  // Native <dialog> Command Palette (Ctrl+K / Cmd+K)
+  function scrollToSection(id) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState(null, '', `#${id}`);
+    }
+  }
+
+  // Native <dialog> Command Palette (Ctrl+K / Cmd+K) with ARIA Combobox
   const cmdDialog = document.getElementById('cmd-dialog');
   const cmdTrigger = document.getElementById('cmd-trigger');
   const cmdInput = document.getElementById('cmd-input');
   const cmdList = document.getElementById('cmd-list');
   const cmdClose = document.getElementById('cmd-close');
+  const cmdCount = document.getElementById('cmd-count');
 
   if (cmdDialog && cmdInput && cmdList) {
     let activeCmdIndex = 0;
     let visibleCommands = [];
 
     function getActiveCvUrl() {
-      const cfg = window.PORTFOLIO_CONFIG || {};
       const lang = window.i18n ? window.i18n.getLanguage() : 'pt';
       if (cfg.cvUrls) return cfg.cvUrls[lang] || cfg.cvUrls.pt;
       return '/assets/docs/gabriel-matozo-cv.pdf';
     }
 
     function buildCommands() {
-      const cfg = window.PORTFOLIO_CONFIG || {};
+      const currentLang = window.i18n ? window.i18n.getLanguage() : 'pt';
+      const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+      const emailAddr = cfg.email || 'contato.gmatozo@gmail.com';
+      const ghUser = cfg.githubUser || 'GabrielMatozo';
+
       return [
-        { label: t('nav_work'), hint: '#work', run: () => { location.hash = '#work'; } },
-        { label: t('nav_projects'), hint: '#projects', run: () => { location.hash = '#projects'; } },
-        { label: t('nav_experience'), hint: '#experience', run: () => { location.hash = '#experience'; } },
-        { label: t('nav_skills'), hint: '#skills', run: () => { location.hash = '#skills'; } },
-        { label: t('nav_contact'), hint: '#contact', run: () => { location.hash = '#contact'; } },
-        { label: t('cmd_cv'), hint: 'PDF', run: () => window.open(getActiveCvUrl(), '_blank', 'noopener,noreferrer') },
-        { label: t('cmd_copy_email'), hint: 'COPY', run: () => copyText(cfg.email || 'contato.gmatozo@gmail.com') },
-        { label: t('cmd_toggle_theme'), hint: 'THEME', run: toggleTheme },
-        { label: t('cmd_lang_pt'), hint: 'PT', run: () => window.i18n && window.i18n.setLanguage('pt') },
-        { label: t('cmd_lang_en'), hint: 'EN', run: () => window.i18n && window.i18n.setLanguage('en') },
-        { label: t('cmd_lang_es'), hint: 'ES', run: () => window.i18n && window.i18n.setLanguage('es') },
-        { label: t('cmd_open_github'), hint: 'EXT', run: () => window.open(cfg.githubUrl || 'https://github.com/GabrielMatozo', '_blank', 'noopener,noreferrer') },
-        { label: t('cmd_open_linkedin'), hint: 'EXT', run: () => window.open(cfg.linkedinUrl || 'https://www.linkedin.com/in/gabrielmatozo/', '_blank', 'noopener,noreferrer') }
+        { label: t('nav_work'), hint: '#work', keywords: 'atuacao work actuacion trabalho', run: () => scrollToSection('work') },
+        { label: t('nav_projects'), hint: '#projects', keywords: 'projetos projects repos github', run: () => scrollToSection('projects') },
+        { label: t('nav_experience'), hint: '#experience', keywords: 'experiencia experience formacao education', run: () => scrollToSection('experience') },
+        { label: t('nav_skills'), hint: '#skills', keywords: 'competencias skills stack python', run: () => scrollToSection('skills') },
+        { label: t('nav_contact'), hint: '#contact', keywords: 'contato contact contacto form', run: () => scrollToSection('contact') },
+        { label: t('cmd_cv'), hint: 'PDF', keywords: 'cv curriculo resume pdf download baixar', run: () => window.open(getActiveCvUrl(), '_blank', 'noopener,noreferrer') },
+        { label: `${t('cmd_copy_email')} (${emailAddr})`, hint: 'COPY', keywords: 'email e-mail correo copiar copy', run: () => copyText(emailAddr) },
+        { label: t('cmd_toggle_theme'), hint: currentTheme.toUpperCase(), keywords: 'tema theme dark light claro escuro', run: toggleTheme },
+        { label: t('cmd_lang_pt'), hint: 'PT', active: currentLang === 'pt', keywords: 'idioma language portugues pt', run: () => window.i18n && window.i18n.setLanguage('pt') },
+        { label: t('cmd_lang_en'), hint: 'EN', active: currentLang === 'en', keywords: 'idioma language english ingles en', run: () => window.i18n && window.i18n.setLanguage('en') },
+        { label: t('cmd_lang_es'), hint: 'ES', active: currentLang === 'es', keywords: 'idioma language espanol espanhol es', run: () => window.i18n && window.i18n.setLanguage('es') },
+        { label: `${t('cmd_open_github')} (${ghUser})`, hint: 'EXT', keywords: 'github repositorios codigo', run: () => window.open(cfg.githubUrl || 'https://github.com/GabrielMatozo', '_blank', 'noopener,noreferrer') },
+        { label: t('cmd_open_linkedin'), hint: 'EXT', keywords: 'linkedin perfil rede', run: () => window.open(cfg.linkedinUrl || 'https://www.linkedin.com/in/gabrielmatozo/', '_blank', 'noopener,noreferrer') }
       ];
     }
 
+    function updateCmdCount(count) {
+      if (!cmdCount) return;
+      if (count === 0) {
+        cmdCount.textContent = '';
+      } else if (count === 1) {
+        cmdCount.textContent = t('cmd_count_one');
+      } else {
+        cmdCount.textContent = t('cmd_count_many').replace('{n}', String(count));
+      }
+    }
+
+    function syncActiveCmdItem() {
+      const items = cmdList.querySelectorAll('.cmd-item');
+      let activeId = '';
+      items.forEach((el, idx) => {
+        const active = idx === activeCmdIndex;
+        el.classList.toggle('cmd-item--active', active);
+        el.setAttribute('aria-selected', String(active));
+        if (active) activeId = el.id;
+      });
+      cmdInput.setAttribute('aria-activedescendant', activeId);
+      if (items[activeCmdIndex]) {
+        items[activeCmdIndex].scrollIntoView({ block: 'nearest' });
+      }
+    }
+
     function renderCommands(query = '') {
-      const q = query.trim().toLowerCase();
-      visibleCommands = buildCommands().filter(
-        (cmd) => !q || cmd.label.toLowerCase().includes(q) || cmd.hint.toLowerCase().includes(q)
-      );
+      const q = normalizeText(query);
+      visibleCommands = buildCommands().filter((cmd) => {
+        if (!q) return true;
+        const haystack = normalizeText(`${cmd.label} ${cmd.hint} ${cmd.keywords || ''}`);
+        return haystack.includes(q);
+      });
       activeCmdIndex = 0;
 
       cmdList.textContent = '';
+      updateCmdCount(visibleCommands.length);
 
       if (visibleCommands.length === 0) {
+        cmdInput.setAttribute('aria-activedescendant', '');
         const emptyLi = document.createElement('li');
-        emptyLi.className = 'cmd-item';
+        emptyLi.className = 'cmd-empty';
+        emptyLi.setAttribute('role', 'status');
         emptyLi.textContent = t('cmd_empty');
         cmdList.appendChild(emptyLi);
         return;
@@ -551,20 +689,34 @@
 
       visibleCommands.forEach((cmd, idx) => {
         const li = document.createElement('li');
+        li.setAttribute('role', 'presentation');
 
         const btn = document.createElement('button');
         btn.type = 'button';
+        btn.id = `cmd-opt-${idx}`;
+        btn.setAttribute('role', 'option');
         btn.className = idx === activeCmdIndex ? 'cmd-item cmd-item--active' : 'cmd-item';
-        if (idx === activeCmdIndex) btn.setAttribute('aria-current', 'true');
+        btn.setAttribute('aria-selected', String(idx === activeCmdIndex));
 
         const labelSpan = document.createElement('span');
         labelSpan.textContent = cmd.label;
+
+        const rightWrap = document.createElement('span');
+        rightWrap.className = 'cmd-item__meta';
+        if (cmd.active) {
+          const activeBadge = document.createElement('span');
+          activeBadge.className = 'cmd-item__badge';
+          activeBadge.textContent = t('cmd_active_badge');
+          rightWrap.appendChild(activeBadge);
+        }
+
         const hintSpan = document.createElement('span');
         hintSpan.className = 'cmd-item__hint';
         hintSpan.textContent = cmd.hint;
+        rightWrap.appendChild(hintSpan);
 
         btn.appendChild(labelSpan);
-        btn.appendChild(hintSpan);
+        btn.appendChild(rightWrap);
         btn.addEventListener('click', () => {
           cmdDialog.close();
           cmd.run();
@@ -573,30 +725,21 @@
           activeCmdIndex = idx;
           syncActiveCmdItem();
         });
+        btn.addEventListener('focus', () => {
+          activeCmdIndex = idx;
+          syncActiveCmdItem();
+        });
 
         li.appendChild(btn);
         cmdList.appendChild(li);
       });
-    }
 
-    function syncActiveCmdItem() {
-      const items = cmdList.querySelectorAll('.cmd-item');
-      items.forEach((el, idx) => {
-        const active = idx === activeCmdIndex;
-        el.classList.toggle('cmd-item--active', active);
-        if (active) {
-          el.setAttribute('aria-current', 'true');
-        } else {
-          el.removeAttribute('aria-current');
-        }
-      });
-      if (items[activeCmdIndex]) {
-        items[activeCmdIndex].scrollIntoView({ block: 'nearest' });
-      }
+      cmdInput.setAttribute('aria-activedescendant', 'cmd-opt-0');
     }
 
     function openCmd() {
       if (cmdDialog.open) return;
+      closeMenuIfOpen();
       cmdInput.value = '';
       renderCommands('');
       cmdDialog.showModal();
@@ -652,9 +795,10 @@
     });
   }
 
-  // Unified RAF-throttled scroll-spy (never conflicts or sticks on scroll up/down)
+  // Unified RAF-throttled scroll-spy + back-to-top visibility
   const trackedSections = Array.from(document.querySelectorAll('main > section[id]'));
-  if (trackedSections.length > 0 && navLinks.length > 0) {
+  const hasScrollSpy = trackedSections.length > 0 && navLinks.length > 0;
+  if (hasScrollSpy || backToTop) {
     const linkById = new Map();
     navLinks.forEach((link) => {
       const href = link.getAttribute('href') || '';
@@ -663,16 +807,29 @@
 
     function setActiveNav(id) {
       navLinks.forEach((link) => {
-        link.classList.toggle('nav__link--active', linkById.get(id) === link);
+        const isCurrent = linkById.get(id) === link;
+        link.classList.toggle('nav__link--active', isCurrent);
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
       });
     }
 
     let spyRaf = null;
-    function updateActiveSection() {
+    function updateScrollState() {
       spyRaf = null;
+      if (document.documentElement.style.overflow === 'hidden') return;
       const scrollY = window.scrollY;
-      const atBottom = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
 
+      if (backToTop) {
+        backToTop.classList.toggle('back-to-top--visible', scrollY > 480);
+      }
+
+      if (!hasScrollSpy) return;
+
+      const atBottom = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40;
       if (atBottom) {
         const last = trackedSections[trackedSections.length - 1];
         setActiveNav(last ? last.id : '');
@@ -695,31 +852,62 @@
       setActiveNav(activeId);
     }
 
-    const scheduleSpy = () => {
-      if (spyRaf === null) spyRaf = requestAnimationFrame(updateActiveSection);
+    const scheduleScrollUpdate = () => {
+      if (spyRaf === null) spyRaf = requestAnimationFrame(updateScrollState);
     };
 
-    window.addEventListener('scroll', scheduleSpy, { passive: true });
-    window.addEventListener('resize', scheduleSpy, { passive: true });
-    updateActiveSection();
+    window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
+    window.addEventListener('resize', scheduleScrollUpdate, { passive: true });
+    updateScrollState();
   }
 
-  // Back to top button
   if (backToTop) {
-    const updateBackToTop = () => {
-      backToTop.classList.toggle('back-to-top--visible', window.scrollY > 480);
-    };
-    window.addEventListener('scroll', updateBackToTop, { passive: true });
-    updateBackToTop();
-
     backToTop.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      const brand = document.querySelector('.nav__brand');
+      if (brand) brand.focus({ preventScroll: true });
     });
   }
 
-  // Contact form (Formspree)
+  // Contact form (Formspree) with trim validation, live char count, timeout & error parsing
   if (contactForm && formStatus) {
+    contactForm.setAttribute('novalidate', '');
+    const nameInput = document.getElementById('form-name');
+    const emailInput = document.getElementById('form-email');
+    const messageInput = document.getElementById('form-message');
+    const messageCountEl = document.getElementById('form-message-count');
+    const submitBtn = document.getElementById('form-submit');
     let lastStatusType = null;
+    let cooldownTimer = null;
+
+    function updateMessageCount() {
+      if (!messageInput || !messageCountEl) return;
+      const len = messageInput.value.length;
+      const max = messageInput.getAttribute('maxlength') || '2000';
+      messageCountEl.textContent = `${len} / ${max}`;
+    }
+
+    if (messageInput) {
+      messageInput.addEventListener('input', updateMessageCount);
+      updateMessageCount();
+    }
+
+    [nameInput, emailInput, messageInput].filter(Boolean).forEach((field) => {
+      field.addEventListener('input', () => {
+        field.removeAttribute('aria-invalid');
+      });
+    });
+
+    function setFormFeedback(type, message) {
+      lastStatusType = type;
+      formStatus.textContent = message;
+      formStatus.className = type === 'success'
+        ? 'form-status form-status--success'
+        : type === 'error'
+          ? 'form-status form-status--error'
+          : 'form-status';
+      formStatus.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    }
 
     document.addEventListener('portfolio:langchange', () => {
       if (lastStatusType === 'success') formStatus.textContent = t('form_success');
@@ -728,34 +916,90 @@
 
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const submitBtn = document.getElementById('form-submit');
-      const submitLabel = submitBtn ? submitBtn.querySelector('span') : null;
+      if (contactForm.dataset.submitting === 'true') return;
 
+      const nameVal = nameInput ? nameInput.value.trim() : '';
+      const emailVal = emailInput ? emailInput.value.trim() : '';
+      const msgVal = messageInput ? messageInput.value.trim() : '';
+
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      let invalidField = null;
+      let errorKey = '';
+
+      if (nameVal.length < 2) {
+        if (nameInput) nameInput.setAttribute('aria-invalid', 'true');
+        invalidField = nameInput;
+        errorKey = 'form_validation_empty';
+      } else if (!emailRegex.test(emailVal)) {
+        if (emailInput) emailInput.setAttribute('aria-invalid', 'true');
+        invalidField = emailInput;
+        errorKey = 'form_validation_email';
+      } else if (msgVal.length < 10) {
+        if (messageInput) messageInput.setAttribute('aria-invalid', 'true');
+        invalidField = messageInput;
+        errorKey = 'form_validation_message_short';
+      }
+
+      if (invalidField) {
+        setFormFeedback('error', t(errorKey));
+        invalidField.focus();
+        return;
+      }
+
+      const submitLabel = submitBtn ? submitBtn.querySelector('span') : null;
+      contactForm.dataset.submitting = 'true';
       if (submitBtn) submitBtn.disabled = true;
       if (submitLabel) submitLabel.textContent = t('form_sending');
+      setFormFeedback(null, '');
 
-      lastStatusType = null;
-      formStatus.textContent = '';
-      formStatus.className = 'form-status';
+      const endpoint = cfg.formspreeUrl || contactForm.action;
+      let sentOk = false;
 
       try {
-        const response = await fetch(contactForm.action, {
-          method: 'POST',
-          body: new FormData(contactForm),
-          headers: { Accept: 'application/json' }
-        });
-        if (!response.ok) throw new Error('Form submission failed');
-        lastStatusType = 'success';
-        formStatus.textContent = t('form_success');
-        formStatus.classList.add('form-status--success');
+        const response = await fetchWithTimeout(
+          endpoint,
+          {
+            method: 'POST',
+            body: new FormData(contactForm),
+            headers: { Accept: 'application/json' }
+          },
+          12000
+        );
+
+        if (!response.ok) {
+          let serverMsg = '';
+          try {
+            const payload = await response.json();
+            if (payload && Array.isArray(payload.errors) && payload.errors.length > 0) {
+              serverMsg = payload.errors.map((err) => err.message).filter(Boolean).join(' ');
+            }
+          } catch (parseErr) {
+            serverMsg = '';
+          }
+          setFormFeedback('error', serverMsg || t('form_error'));
+          return;
+        }
+
+        sentOk = true;
+        setFormFeedback('success', t('form_success'));
         contactForm.reset();
+        updateMessageCount();
       } catch (err) {
-        lastStatusType = 'error';
-        formStatus.textContent = t('form_error');
-        formStatus.classList.add('form-status--error');
+        const isTimeout = err && err.name === 'AbortError';
+        setFormFeedback('error', t(isTimeout ? 'form_timeout' : 'form_error'));
       } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        contactForm.dataset.submitting = 'false';
         if (submitLabel) submitLabel.textContent = t('form_submit');
+        if (submitBtn) {
+          if (sentOk) {
+            if (cooldownTimer) clearTimeout(cooldownTimer);
+            cooldownTimer = setTimeout(() => {
+              submitBtn.disabled = false;
+            }, 3000);
+          } else {
+            submitBtn.disabled = false;
+          }
+        }
       }
     });
   }

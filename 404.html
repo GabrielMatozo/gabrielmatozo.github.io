@@ -4,9 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; base-uri 'self'; object-src 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; form-action 'none'; base-uri 'self'; object-src 'none'" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" id="meta-theme-color" content="#0b0d12" />
+  <meta name="description" content="Página não encontrada no portfólio de Gabriel Matozo." />
   <meta name="robots" content="noindex, follow" />
   <title>404 | Página não encontrada | Gabriel Matozo</title>
 
@@ -14,23 +15,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
   <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg?v=3" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
 
   <script src="/assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/config.js" defer></script>
   <script src="/assets/js/i18n.js" defer></script>
+  <script src="/assets/js/main.js" defer></script>
 </head>
 
 <body class="notfound-page">
   <a href="#main-content" class="skip-link" data-i18n="skip_link">Pular para o conteúdo</a>
 
-  <header class="site-header">
+  <header class="site-header" id="header">
     <nav class="nav container" aria-label="Navegação principal" data-i18n-aria="nav_primary_aria">
       <a href="/" class="nav__brand">
         <span class="nav__brand-mark" aria-hidden="true"></span>
         <span>Gabriel Matozo</span>
       </a>
+
+      <div class="nav__controls">
+        <select id="lang-select" class="control-select" aria-label="Selecionar idioma" data-i18n-aria="aria_select_lang">
+          <option value="pt">PT</option>
+          <option value="en">EN</option>
+          <option value="es">ES</option>
+        </select>
+
+        <button type="button" class="control-btn" id="theme-toggle" aria-label="Alternar tema" data-i18n-aria="aria_toggle_theme">
+          <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" />
+            <line x1="12" y1="2" x2="12" y2="4.5" />
+            <line x1="12" y1="19.5" x2="12" y2="22" />
+            <line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+            <line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+            <line x1="2" y1="12" x2="4.5" y2="12" />
+            <line x1="19.5" y1="12" x2="22" y2="12" />
+            <line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+            <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+          </svg>
+          <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
     </nav>
   </header>
 
@@ -44,6 +73,19 @@
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__copy" data-i18n="footer_copyright">© 2026 Gabriel Matozo.</p>
+      <nav class="footer__nav" aria-label="Navegação do rodapé" data-i18n-aria="nav_footer_aria">
+        <a href="/#work" data-i18n="nav_work">Atuação</a>
+        <a href="/#projects" data-i18n="nav_projects">Projetos</a>
+        <a href="/#experience" data-i18n="nav_experience">Experiência</a>
+        <a href="/#skills" data-i18n="nav_skills">Competências</a>
+        <a href="/#contact" data-i18n="nav_contact">Contato</a>
+      </nav>
+    </div>
+  </footer>
 </body>
 
 </html>

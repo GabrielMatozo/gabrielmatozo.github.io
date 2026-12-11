@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: sync-github-repos
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -20,65 +20,113 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Fetch public non-fork repositories
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib, sys, time, urllib.error, urllib.request
+          import json, os, pathlib, re, sys, time, urllib.error, urllib.parse, urllib.request
           from datetime import datetime, timezone
 
           owner = "GabrielMatozo"
-          url = f"https://api.github.com/users/{owner}/repos?type=owner&sort=pushed&per_page=100"
-          req = urllib.request.Request(
-              url,
-              headers={
-                  "Accept": "application/vnd.github+json",
-                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                  "User-Agent": "gabrielmatozo-portfolio-sync"
-              }
-          )
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+              "User-Agent": "gabrielmatozo-portfolio-sync",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
 
-          raw_repos = None
-          for attempt in range(2):
-              try:
-                  with urllib.request.urlopen(req, timeout=20) as resp:
-                      raw_repos = json.loads(resp.read().decode("utf-8"))
+          def parse_next_link(link_header):
+              if not link_header:
+                  return None
+              for part in link_header.split(","):
+                  m = re.match(r'\s*<([^>]+)>\s*;\s*rel="next"', part)
+                  if m:
+                      return m.group(1)
+              return None
+
+          def sanitize_url(raw):
+              val = str(raw or "").strip()
+              if not val:
+                  return ""
+              parsed = urllib.parse.urlparse(val)
+              return val if parsed.scheme in ("http", "https") and parsed.netloc else ""
+
+          raw_repos = []
+          next_url = f"https://api.github.com/users/{owner}/repos?type=owner&sort=pushed&per_page=100"
+          for _ in range(10):
+              if not next_url:
                   break
-              except (urllib.error.URLError, TimeoutError) as exc:
-                  if attempt == 0:
-                      time.sleep(3)
-                  else:
-                      print(f"::warning::GitHub API temporarily unavailable: {exc}")
+              req = urllib.request.Request(next_url, headers=headers)
+              page_data = None
+              resp_headers = None
+              for attempt in range(2):
+                  try:
+                      with urllib.request.urlopen(req, timeout=20) as resp:
+                          body = resp.read().decode("utf-8")
+                          resp_headers = resp.headers
+                          page_data = json.loads(body)
+                      break
+                  except urllib.error.HTTPError as exc:
+                      rate_rem = exc.headers.get("x-ratelimit-remaining") if exc.headers else None
+                      is_transient = exc.code >= 500 or exc.code == 429 or (exc.code == 403 and rate_rem == "0")
+                      if is_transient and attempt == 0:
+                          time.sleep(3)
+                          continue
+                      if is_transient:
+                          print(f"::warning::GitHub API temporarily unavailable ({exc.code}): {exc}")
+                          sys.exit(0)
+                      print(f"::error::GitHub API returned HTTP {exc.code}: {exc}")
+                      sys.exit(1)
+                  except (urllib.error.URLError, TimeoutError) as exc:
+                      if attempt == 0:
+                          time.sleep(3)
+                          continue
+                      print(f"::warning::GitHub API network unavailable: {exc}")
                       sys.exit(0)
+                  except json.JSONDecodeError as exc:
+                      print(f"::error::Invalid JSON response from GitHub API: {exc}")
+                      sys.exit(1)
+
+              if not isinstance(page_data, list):
+                  print(f"::error::Unexpected GitHub API payload type: {type(page_data).__name__}")
+                  sys.exit(1)
+
+              raw_repos.extend(page_data)
+              next_url = parse_next_link(resp_headers.get("Link") if resp_headers else None)
 
           repos = []
           for r in raw_repos:
-              if r.get("fork") or r.get("archived") or r.get("private"):
+              if not isinstance(r, dict) or r.get("fork") or r.get("archived") or r.get("private"):
                   continue
-              if r.get("name", "").lower() == owner.lower():
+              if str(r.get("name") or "").lower() == owner.lower():
                   continue
+              pushed_full = str(r.get("pushed_at") or r.get("updated_at") or "")
               repos.append({
-                  "name": r["name"],
-                  "html_url": r["html_url"],
-                  "homepage": r.get("homepage") or "",
-                  "description": r.get("description") or "",
-                  "language": r.get("language") or "",
-                  "topics": (r.get("topics") or [])[:5],
+                  "name": str(r["name"]),
+                  "html_url": sanitize_url(r.get("html_url")),
+                  "homepage": sanitize_url(r.get("homepage")),
+                  "description": str(r.get("description") or "").strip(),
+                  "language": str(r.get("language") or ""),
+                  "topics": [str(t) for t in (r.get("topics") or [])[:5]],
                   "stargazers_count": int(r.get("stargazers_count") or 0),
                   "forks_count": int(r.get("forks_count") or 0),
-                  "pushed_at": (r.get("pushed_at") or r.get("updated_at") or "")[:10]
+                  "pushed_at": pushed_full[:10],
+                  "_pushed_full": pushed_full,
               })
 
           non_site = sorted(
               [r for r in repos if r["name"].lower() != f"{owner.lower()}.github.io"],
-              key=lambda x: (x["stargazers_count"], x["pushed_at"]),
-              reverse=True
+              key=lambda x: (x["stargazers_count"], x["_pushed_full"], x["name"].lower()),
+              reverse=True,
           )
           site_repo = [r for r in repos if r["name"].lower() == f"{owner.lower()}.github.io"]
-          ordered = (non_site + site_repo)[:6]
+          ordered = []
+          for item in (non_site + site_repo)[:6]:
+              item.pop("_pushed_full", None)
+              ordered.append(item)
 
           out_path = pathlib.Path("assets/data/repos.json")
           prev_repos = None
@@ -94,11 +142,11 @@ jobs:
               out = {
                   "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                   "owner": owner,
-                  "repos": ordered
+                  "repos": ordered,
               }
               out_path.write_text(
                   json.dumps(out, indent=2, ensure_ascii=False) + "\n",
-                  encoding="utf-8"
+                  encoding="utf-8",
               )
               print(f"Updated snapshot with {len(ordered)} repo(s).")
           PY
@@ -109,7 +157,7 @@ jobs:
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add assets/data/repos.json
-            git commit -m "chore(data): atualizar repositorios publicos do GitHub"
+            git commit -m "chore(data): atualizar repositórios públicos do GitHub"
             git pull --rebase origin main
-            git push
+            git push origin HEAD:main
           fi
