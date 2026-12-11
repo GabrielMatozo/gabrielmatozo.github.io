@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-11T07:25:00Z",
+  "owner": "GabrielMatozo",
+  "repos": [
+    {
+      "name": "gabrielmatozo.github.io",
+      "html_url": "https://github.com/GabrielMatozo/gabrielmatozo.github.io",
+      "homepage": "https://gabrielmatozo.github.io/",
+      "description": "Portfólio pessoal: site estático HTML/CSS/JS com tema dark/light, i18n PT/EN/ES, acessibilidade WCAG AA e layout responsivo.",
+      "language": "JavaScript",
+      "topics": ["html", "css", "javascript", "cybersecurity", "github-pages"],
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2026-12-11"
+    }
+  ]
+}

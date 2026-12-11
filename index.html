@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://formspree.io; form-action https://formspree.io; base-uri 'self'; object-src 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" id="meta-theme-color" content="#0b0d12" />
+  <meta name="author" content="Gabriel Matozo" />
+  <meta name="description" content="Gabriel Matozo: Desenvolvedor Backend em Python, Cibersegurança, Prevenção a Fraudes, Triagem Forense e Resposta a Incidentes (CSIRT)." />
+  <link rel="canonical" href="https://gabrielmatozo.github.io/" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <meta property="og:title" content="Gabriel Matozo | Backend Python, Cibersegurança e Prevenção a Fraudes" />
+  <meta property="og:description" content="Mais de 4 anos no setor financeiro: APIs em Python (FastAPI e Flask), investigação de fraudes, triagem forense, CSIRT e SQL." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://gabrielmatozo.github.io/" />
+  <meta property="og:image" content="https://gabrielmatozo.github.io/assets/images/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Gabriel Matozo: Backend Python, Cibersegurança e Prevenção a Fraudes" />
+  <meta property="og:site_name" content="Gabriel Matozo" />
+  <meta property="og:locale" content="pt_BR" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gabriel Matozo | Backend Python, Cibersegurança e Prevenção a Fraudes" />
+  <meta name="twitter:description" content="APIs em Python para sistemas antifraude bancários, investigação de incidentes (CSIRT), triagem forense e SQL." />
+  <meta name="twitter:image" content="https://gabrielmatozo.github.io/assets/images/og-cover.png" />
+  <meta name="twitter:image:alt" content="Gabriel Matozo: Backend Python, Cibersegurança e Prevenção a Fraudes" />
+  <meta name="robots" content="index, follow" />
+
+  <title>Gabriel Matozo | Backend Python, Cibersegurança e Prevenção a Fraudes</title>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Person",
+        "@id": "https://gabrielmatozo.github.io/#person",
+        "name": "Gabriel Matozo",
+        "url": "https://gabrielmatozo.github.io/",
+        "jobTitle": "Desenvolvedor Backend (Python) e Analista de Cibersegurança",
+        "description": "Desenvolvedor Backend em Python com mais de 4 anos no setor financeiro (mais de 5 anos em TI), com experiência em prevenção a fraudes, triagem forense, CSIRT e APIs antifraude.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Indaiatuba",
+          "addressRegion": "SP",
+          "addressCountry": "BR"
+        },
+        "alumniOf": {
+          "@type": "CollegeOrUniversity",
+          "name": "Centro Universitário Nossa Senhora do Patrocínio (CEUNSP)"
+        },
+        "knowsAbout": [
+          "Python",
+          "FastAPI",
+          "Flask",
+          "Clean Architecture",
+          "Prevenção a Fraudes Financeiras",
+          "Detecção de Autofraude",
+          "Resposta a Incidentes (CSIRT)",
+          "Triagem Forense",
+          "VirusTotal",
+          "SQL",
+          "Pytest",
+          "Gherkin",
+          "Docker",
+          "CI/CD",
+          "BACEN",
+          "LGPD"
+        ],
+        "knowsLanguage": ["pt-BR", "en", "es"],
+        "sameAs": [
+          "https://github.com/GabrielMatozo",
+          "https://www.linkedin.com/in/gabrielmatozo/"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://gabrielmatozo.github.io/#website",
+        "url": "https://gabrielmatozo.github.io/",
+        "name": "Gabriel Matozo | Backend Python e Cibersegurança",
+        "description": "Portfólio de Gabriel Matozo: desenvolvimento backend em Python, prevenção a fraudes financeiras, triagem forense e CSIRT.",
+        "inLanguage": "pt-BR"
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="/assets/images/favicon.svg?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/images/apple-touch-icon.png" />
+
+  <script src="/assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <script src="/assets/js/config.js" defer></script>
+  <script src="/assets/js/i18n.js" defer></script>
+  <script src="/assets/js/main.js" defer></script>
+</head>
+
+<body>
+  <div class="scroll-meter" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Pular para o conteúdo</a>
+
+  <header class="site-header" id="header">
+    <nav class="nav container" aria-label="Navegação principal" data-i18n-aria="nav_primary_aria">
+      <a href="#top" class="nav__brand">
+        <span class="nav__brand-mark" aria-hidden="true"></span>
+        <span>Gabriel Matozo</span>
+      </a>
+
+      <button
+        type="button"
+        class="nav__toggle"
+        id="nav-toggle"
+        aria-expanded="false"
+        aria-controls="nav-drawer"
+        aria-label="Abrir menu"
+        data-i18n-aria="aria_open_menu"
+      >
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+        <span class="nav__toggle-bar" aria-hidden="true"></span>
+      </button>
+
+      <div class="nav__drawer" id="nav-drawer">
+        <ul class="nav__list">
+          <li><a href="#work" class="nav__link" data-i18n="nav_work">Atuação</a></li>
+          <li><a href="#projects" class="nav__link" data-i18n="nav_projects">Projetos</a></li>
+          <li><a href="#experience" class="nav__link" data-i18n="nav_experience">Experiência</a></li>
+          <li><a href="#skills" class="nav__link" data-i18n="nav_skills">Competências</a></li>
+          <li><a href="#contact" class="nav__link" data-i18n="nav_contact">Contato</a></li>
+        </ul>
+
+        <div class="nav__controls">
+          <button type="button" class="cmd-trigger" id="cmd-trigger" aria-label="Abrir paleta de comandos" data-i18n-aria="aria_open_cmd">
+            <span data-i18n="cmd_button_label">Buscar</span>
+            <kbd id="cmd-kbd">Ctrl K</kbd>
+          </button>
+
+          <select id="lang-select" class="control-select" aria-label="Selecionar idioma" data-i18n-aria="aria_select_lang">
+            <option value="pt">PT</option>
+            <option value="en">EN</option>
+            <option value="es">ES</option>
+          </select>
+
+          <button type="button" class="control-btn" id="theme-toggle" aria-label="Alternar tema" data-i18n-aria="aria_toggle_theme">
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5" />
+              <line x1="12" y1="2" x2="12" y2="4.5" />
+              <line x1="12" y1="19.5" x2="12" y2="22" />
+              <line x1="4.93" y1="4.93" x2="6.7" y2="6.7" />
+              <line x1="17.3" y1="17.3" x2="19.07" y2="19.07" />
+              <line x1="2" y1="12" x2="4.5" y2="12" />
+              <line x1="19.5" y1="12" x2="22" y2="12" />
+              <line x1="4.93" y1="19.07" x2="6.7" y2="17.3" />
+              <line x1="17.3" y1="6.7" x2="19.07" y2="4.93" />
+            </svg>
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="container hero__grid">
+        <div class="hero__primary">
+          <div class="status-chip">
+            <span class="status-chip__dot" aria-hidden="true"></span>
+            <span data-i18n="hero_status">Indaiatuba, SP | Remoto ou Híbrido</span>
+          </div>
+
+          <h1 class="hero__title">Gabriel Matozo</h1>
+          <p class="hero__role" data-i18n="hero_role">
+            Backend em Python e Cibersegurança para sistemas antifraude.
+          </p>
+          <p class="hero__lead" data-i18n="hero_lead">
+            Trabalho há mais de 4 anos no mercado financeiro (e mais de 5 anos em TI). Passei 3 anos investigando fraudes, conduzindo triagem forense e atuando em CSIRT, e hoje desenvolvo as APIs em Python que bancos usam na gestão de produtos antifraude.
+          </p>
+
+          <div class="hero__actions">
+            <a href="/assets/docs/gabriel-matozo-cv.pdf" id="cv-download-btn" class="btn btn--primary" target="_blank" rel="noopener noreferrer">
+              <span data-i18n="hero_cta_cv">Baixar CV (PDF)</span>
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+            </a>
+            <a href="#contact" class="btn btn--secondary" data-i18n="hero_cta_contact">Entrar em contato</a>
+            <a href="#work" class="btn btn--ghost" data-i18n="hero_cta_work">Ver atuação</a>
+          </div>
+
+          <div class="hero__links">
+            <a href="https://github.com/GabrielMatozo" target="_blank" rel="noopener noreferrer" class="text-link">
+              <span>GitHub</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/gabrielmatozo/" target="_blank" rel="noopener noreferrer" class="text-link">
+              <span>LinkedIn</span>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+            </a>
+            <button type="button" class="text-link text-link--btn" id="copy-email-hero" data-copy="contato.gmatozo@gmail.com">
+              <span>contato.gmatozo@gmail.com</span>
+              <span class="copy-hint" data-i18n="action_copy">copiar</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="blueprint" aria-label="Resumo técnico" data-i18n-aria="aria_blueprint">
+          <div class="blueprint__bar">
+            <span class="blueprint__title" data-i18n="bp_header">Resumo técnico</span>
+            <span class="blueprint__badge" data-i18n="bp_badge">Python | Segurança | SQL</span>
+          </div>
+
+          <div class="blueprint__layers" role="tablist" aria-label="Áreas de atuação" data-i18n-aria="aria_blueprint_layers">
+            <button type="button" class="blueprint__node blueprint__node--active" role="tab" aria-selected="true" aria-controls="bp-panel-0" id="bp-tab-0" data-layer="0">
+              <span class="blueprint__index">01</span>
+              <span class="blueprint__node-copy">
+                <strong data-i18n="bp_l1_title">Backend Python (Atual)</strong>
+                <span data-i18n="bp_l1_sub">FastAPI, Flask, Clean Architecture, Pytest, Gherkin, CI/CD</span>
+              </span>
+              <svg class="blueprint__chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+
+            <button type="button" class="blueprint__node" role="tab" aria-selected="false" aria-controls="bp-panel-1" id="bp-tab-1" data-layer="1">
+              <span class="blueprint__index">02</span>
+              <span class="blueprint__node-copy">
+                <strong data-i18n="bp_l2_title">Investigação, Forense e CSIRT</strong>
+                <span data-i18n="bp_l2_sub">Análise de logs, SQL, hashes MD5, dumps de memória, VirusTotal</span>
+              </span>
+              <svg class="blueprint__chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+
+            <button type="button" class="blueprint__node" role="tab" aria-selected="false" aria-controls="bp-panel-2" id="bp-tab-2" data-layer="2">
+              <span class="blueprint__index">03</span>
+              <span class="blueprint__node-copy">
+                <strong data-i18n="bp_l3_title">Riscos, Compliance e Automação</strong>
+                <span data-i18n="bp_l3_sub">BACEN, LGPD, scripts em Python, Docker, Linux, LLMs</span>
+              </span>
+              <svg class="blueprint__chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+            </button>
+          </div>
+
+          <div class="blueprint__readout">
+            <div class="blueprint__panel" role="tabpanel" id="bp-panel-0" aria-labelledby="bp-tab-0">
+              <p data-i18n="bp_l1_detail">Desenvolvimento e manutenção das APIs REST em Python usadas por bancos na gestão de produtos antifraude, com testes automatizados, Docker e pipelines de CI/CD.</p>
+            </div>
+            <div class="blueprint__panel" role="tabpanel" id="bp-panel-1" aria-labelledby="bp-tab-1" hidden>
+              <p data-i18n="bp_l2_detail">Triagem forense remota em máquinas suspeitas para coletar histórico, hashes MD5 e dumps de memória, enriquecer IoCs no VirusTotal e diferenciar invasões reais de tentativas de autofraude.</p>
+            </div>
+            <div class="blueprint__panel" role="tabpanel" id="bp-panel-2" aria-labelledby="bp-tab-2" hidden>
+              <p data-i18n="bp_l3_detail">Análise de riscos operacionais e cibernéticos, apoio a controles técnicos de BACEN e LGPD, scripts em Python para acelerar investigações e automações com IA e LLMs.</p>
+            </div>
+          </div>
+
+          <dl class="blueprint__stats">
+            <div>
+              <dt data-i18n="stat_exp_label">Setor financeiro</dt>
+              <dd>4+ <span data-i18n="stat_years_unit">anos</span></dd>
+            </div>
+            <div>
+              <dt data-i18n="stat_it_label">Experiência em TI</dt>
+              <dd>5+ <span data-i18n="stat_years_unit">anos</span></dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="work">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-index">01</span>
+            <h2 class="section-title" data-i18n="work_title">Atuação</h2>
+          </div>
+          <p class="section-sub" data-i18n="work_subtitle">
+            Experiência prática em APIs antifraude, resposta a incidentes e análise de riscos no setor financeiro.
+          </p>
+        </div>
+
+        <div class="bento">
+          <article class="bento-card bento-card--wide">
+            <div class="bento-card__lead">
+              <div class="bento-card__top">
+                <span class="mono-tag" data-i18n="work_c1_tag">Backend Python</span>
+                <span class="mono-muted" data-i18n="exp1_date">Nov/2025 - Atual</span>
+              </div>
+              <h3 class="bento-card__title" data-i18n="work_c1_title">APIs REST para gestão de produtos antifraude</h3>
+            </div>
+            <div class="bento-card__content">
+              <p class="bento-card__text" data-i18n="work_c1_text">
+                Desenvolvimento e manutenção das APIs em Python (FastAPI e Flask) usadas por bancos na gestão de produtos antifraude. No dia a dia aplico Clean Architecture, SOLID e boas práticas de programação segura, mantendo testes automatizados com Pytest e Gherkin, Docker, Linux e pipelines de CI/CD.
+              </p>
+              <ul class="chip-row">
+                <li>Python</li>
+                <li>FastAPI</li>
+                <li>Flask</li>
+                <li>Clean Architecture</li>
+                <li>Pytest e Gherkin</li>
+                <li>CI/CD</li>
+                <li>Docker</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="mono-tag" data-i18n="work_c2_tag">Investigação e Forense</span>
+              <span class="mono-muted" data-i18n="work_c2_duration">3 anos</span>
+            </div>
+            <h3 class="bento-card__title" data-i18n="work_c2_title">Triagem forense, CSIRT e combate a fraudes</h3>
+            <p class="bento-card__text" data-i18n="work_c2_text">
+              Acesso remoto a máquinas suspeitas para localizar artefatos mesmo sem caminho prévio em logs, coletando histórico de navegador, hashes MD5 e dumps de memória, com enriquecimento de IoCs no VirusTotal. Também conduzi entrevistas investigativas e chequei vestígios do sistema (como data de instalação e formatação recente) para diferenciar invasões reais de tentativas de autofraude.
+            </p>
+            <ul class="chip-row">
+              <li>CSIRT</li>
+              <li>Memory Dumps</li>
+              <li>MD5 e VirusTotal</li>
+              <li data-i18n="chip_selffraud">Detecção de Autofraude</li>
+            </ul>
+          </article>
+
+          <article class="bento-card">
+            <div class="bento-card__top">
+              <span class="mono-tag" data-i18n="work_c3_tag">Dados, Riscos e Automação</span>
+              <span class="mono-muted">SQL + Python</span>
+            </div>
+            <h3 class="bento-card__title" data-i18n="work_c3_title">Cruzamento de dados, compliance e automações</h3>
+            <p class="bento-card__text" data-i18n="work_c3_text">
+              Análise de logs e cruzamento de dados em SQL para rastrear padrões suspeitos e a origem de ataques, criação de scripts em Python para reduzir tarefas manuais e apoio na adequação técnica a BACEN e LGPD. Também desenvolvo automações em Python com IA e LLMs.
+            </p>
+            <ul class="chip-row">
+              <li>SQL</li>
+              <li>BACEN e LGPD</li>
+              <li>Python</li>
+              <li data-i18n="chip_llms">Automação com LLMs</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-index">02</span>
+            <h2 class="section-title" data-i18n="projects_title">Projetos</h2>
+          </div>
+          <p class="section-sub" data-i18n="projects_subtitle">
+            Repositórios públicos do meu GitHub atualizados automaticamente.
+          </p>
+        </div>
+
+        <div class="repos-grid" id="projects-grid">
+          <article class="repo-card">
+            <div class="repo-card__head">
+              <span class="repo-card__lang">
+                <span class="repo-card__dot" data-lang="JavaScript" aria-hidden="true"></span>
+                <span>JavaScript</span>
+              </span>
+              <span class="mono-muted">2026-12-11</span>
+            </div>
+            <div class="repo-card__title-row">
+              <h3 class="repo-card__title">
+                <a href="https://github.com/GabrielMatozo/gabrielmatozo.github.io" target="_blank" rel="noopener noreferrer">gabrielmatozo.github.io</a>
+              </h3>
+            </div>
+            <p class="repo-card__desc" data-i18n="repo_portfolio_desc">
+              Portfólio pessoal: site estático HTML/CSS/JS com tema dark/light, i18n PT/EN/ES, acessibilidade WCAG AA e layout responsivo.
+            </p>
+            <ul class="chip-row">
+              <li>html</li>
+              <li>css</li>
+              <li>javascript</li>
+              <li>cybersecurity</li>
+              <li>github-pages</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="projects-footer">
+          <p class="mono-muted" id="projects-note" data-i18n="projects_note">
+            Projetos corporativos ficam em repositórios privados.
+          </p>
+          <a href="https://github.com/GabrielMatozo?tab=repositories" target="_blank" rel="noopener noreferrer" class="text-link">
+            <span data-i18n="projects_more">Ver repositórios no GitHub</span>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7" /><polyline points="7 7 17 7 17 17" /></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="experience">
+      <div class="container editorial-grid">
+        <div class="editorial-grid__aside">
+          <span class="section-index">03</span>
+          <h2 class="section-title" data-i18n="experience_title">Experiência e formação</h2>
+          <p class="section-note" data-i18n="experience_subtitle">Histórico profissional e graduação.</p>
+        </div>
+
+        <div class="editorial-grid__body">
+          <ol class="timeline">
+            <li class="timeline__item timeline__item--current">
+              <div class="timeline__head">
+                <span class="mono-tag" data-i18n="exp1_date">Nov/2025 - Atual</span>
+                <span class="timeline__place" data-i18n="exp1_company">Topaz | Indaiatuba, SP</span>
+              </div>
+              <h3 class="timeline__role" data-i18n="exp1_title">Desenvolvedor Backend (Python)</h3>
+              <ul class="bullet-list">
+                <li data-i18n="exp1_li1">Desenvolvimento e manutenção de APIs REST em Python (FastAPI e Flask) para os sistemas usados por bancos na gestão dos produtos antifraude da Topaz, aplicando Clean Architecture, SOLID e boas práticas de programação segura.</li>
+                <li data-i18n="exp1_li2">Implementação e manutenção de testes automatizados com Pytest e Gherkin para garantir estabilidade e confiabilidade nas entregas.</li>
+                <li data-i18n="exp1_li3">Uso de Docker, Linux e pipelines de CI/CD para padronizar ambientes e apoiar deploys seguros.</li>
+              </ul>
+            </li>
+
+            <li class="timeline__item">
+              <div class="timeline__head">
+                <span class="mono-tag" data-i18n="exp2_date">Nov/2022 - Nov/2025</span>
+                <span class="timeline__place" data-i18n="exp2_company">Topaz | Indaiatuba, SP</span>
+              </div>
+              <h3 class="timeline__role" data-i18n="exp2_title">Analista de Segurança da Informação</h3>
+              <ul class="bullet-list">
+                <li data-i18n="exp2_li1">Investigação de fraudes financeiras e incidentes de segurança (CSIRT), analisando logs dos sistemas antifraude da Topaz e cruzando dados com SQL para identificar padrões suspeitos e a origem dos ataques.</li>
+                <li data-i18n="exp2_li2">Triagem forense em máquinas suspeitas de infecção com acesso remoto para localizar artefatos mesmo sem caminho prévio em logs, coletando histórico de navegador, hashes (MD5) e dumps de memória, enriquecendo IoCs no VirusTotal e repassando evidências ao time especializado de malware.</li>
+                <li data-i18n="exp2_li3">Condução de entrevistas investigativas com usuários e análise de vestígios no sistema (como data de instalação do SO e sinais de formatação recente) para diferenciar invasões reais de tentativas de autofraude.</li>
+                <li data-i18n="exp2_li4">Criação de scripts e automações em Python para agilizar investigações, reduzir tarefas manuais e gerar relatórios de apoio à operação, além de atuar na análise de riscos e adequação técnica ao BACEN e à LGPD.</li>
+              </ul>
+            </li>
+
+            <li class="timeline__item">
+              <div class="timeline__head">
+                <span class="mono-tag" data-i18n="exp3_date">Set/2021 - Nov/2022</span>
+                <span class="timeline__place" data-i18n="exp3_company">iTease Soluções em TI | Indaiatuba, SP</span>
+              </div>
+              <h3 class="timeline__role" data-i18n="exp3_title">Analista de Suporte Técnico</h3>
+              <ul class="bullet-list">
+                <li data-i18n="exp3_li1">Administração de servidores, redes (TCP/IP, DNS) e controle de acessos, resolvendo incidentes de média e alta complexidade dentro dos SLAs.</li>
+                <li data-i18n="exp3_li2">Criação de automações para rotinas do ambiente e manutenção da disponibilidade contínua dos serviços.</li>
+              </ul>
+            </li>
+          </ol>
+
+          <div class="credentials">
+            <h3 class="credentials__heading" data-i18n="education_heading">Formação acadêmica</h3>
+            <div class="credential-card">
+              <span class="mono-muted">2020 - 2024</span>
+              <p class="credential-card__title" data-i18n="edu_title">Bacharelado em Ciência da Computação</p>
+              <p class="credential-card__issuer">
+                <a href="https://www.ceunsp.edu.br/graduacao/ciencia-da-computacao/" target="_blank" rel="noopener noreferrer" class="inline-link" data-i18n="edu_org">Centro Universitário Nossa Senhora do Patrocínio (CEUNSP)</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="container editorial-grid">
+        <div class="editorial-grid__aside">
+          <span class="section-index">04</span>
+          <h2 class="section-title" data-i18n="skills_title">Competências</h2>
+          <p class="section-note" data-i18n="skills_subtitle">Tecnologias e áreas de atuação.</p>
+        </div>
+
+        <div class="editorial-grid__body">
+          <div class="skills-matrix">
+            <div class="skill-group">
+              <h3 class="skill-group__title" data-i18n="skills_fraud">Fraudes, Ameaças e Forense</h3>
+              <ul class="skill-group__list">
+                <li data-i18n="sk_fraud">Prevenção a Fraudes Financeiras e Detecção de Autofraude</li>
+                <li data-i18n="sk_csirt">Resposta a Incidentes (CSIRT) e Análise de Logs</li>
+                <li data-i18n="sk_forensics">Triagem Forense (Hashes MD5, Dump de Memória e Histórico)</li>
+                <li data-i18n="sk_ioc">Enriquecimento de IoCs (VirusTotal) e Triagem de Malware</li>
+                <li data-i18n="sk_risk">Análise de Riscos e Adequação Técnica (BACEN e LGPD)</li>
+              </ul>
+            </div>
+
+            <div class="skill-group">
+              <h3 class="skill-group__title" data-i18n="skills_backend">Backend, Dados e Qualidade</h3>
+              <ul class="skill-group__list">
+                <li>Python (FastAPI, Flask) e APIs REST</li>
+                <li data-i18n="sk_arch">Clean Architecture, SOLID e Programação Segura</li>
+                <li data-i18n="sk_sql">SQL (extração e cruzamento de dados)</li>
+                <li data-i18n="sk_tests">Testes Automatizados (Pytest e Gherkin)</li>
+                <li data-i18n="sk_ai">Automação de Investigações e Automação com IA e LLMs (Python)</li>
+              </ul>
+            </div>
+
+            <div class="skill-group">
+              <h3 class="skill-group__title" data-i18n="skills_infra">Infraestrutura e Ferramentas</h3>
+              <ul class="skill-group__list">
+                <li>Linux, Docker e Git</li>
+                <li data-i18n="sk_cicd">Pipelines CI/CD</li>
+                <li data-i18n="sk_net">Redes (TCP/IP, DNS, HTTP/S) e Controle de Acessos</li>
+                <li>Postman, Jira e Confluence</li>
+              </ul>
+            </div>
+
+            <div class="skill-group">
+              <h3 class="skill-group__title" data-i18n="skills_languages">Idiomas</h3>
+              <ul class="skill-group__list">
+                <li data-i18n="sk_pt">Português (Nativo)</li>
+                <li data-i18n="sk_en">Inglês (Profissional: leitura técnica avançada e escrita)</li>
+                <li data-i18n="sk_es">Espanhol (Básico)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tinted" id="contact">
+      <div class="container editorial-grid">
+        <div class="editorial-grid__aside">
+          <span class="section-index">05</span>
+          <h2 class="section-title" data-i18n="contact_title">Contato</h2>
+          <p class="section-note" data-i18n="contact_subtitle">
+            Aberto a oportunidades em Prevenção a Fraudes, Cibersegurança, AppSec, Engenharia de Segurança e Backend em Python.
+          </p>
+        </div>
+
+        <div class="editorial-grid__body">
+          <div class="contact-layout">
+            <div class="contact-channels">
+              <div class="channel-item">
+                <h3 class="channel-item__label" data-i18n="contact_email">E-mail</h3>
+                <div class="channel-item__row">
+                  <a href="mailto:contato.gmatozo@gmail.com" class="channel-item__value">contato.gmatozo@gmail.com</a>
+                  <button type="button" class="mini-btn" id="copy-email-contact" data-copy="contato.gmatozo@gmail.com" data-i18n="action_copy">copiar</button>
+                </div>
+              </div>
+              <div class="channel-item">
+                <h3 class="channel-item__label">LinkedIn</h3>
+                <a href="https://www.linkedin.com/in/gabrielmatozo/" target="_blank" rel="noopener noreferrer" class="channel-item__value">linkedin.com/in/gabrielmatozo</a>
+              </div>
+              <div class="channel-item">
+                <h3 class="channel-item__label">GitHub</h3>
+                <a href="https://github.com/GabrielMatozo" target="_blank" rel="noopener noreferrer" class="channel-item__value">github.com/GabrielMatozo</a>
+              </div>
+              <div class="channel-item">
+                <h3 class="channel-item__label" data-i18n="contact_location">Localização</h3>
+                <p class="channel-item__value" data-i18n="contact_location_value">Indaiatuba, SP (Remoto ou Híbrido em Campinas e Grande SP)</p>
+              </div>
+            </div>
+
+            <form class="contact-form" id="contact-form" action="https://formspree.io/f/myklyogo" method="POST">
+              <div class="field">
+                <label for="form-name" data-i18n="form_name">Nome</label>
+                <input type="text" name="name" id="form-name" required autocomplete="name" minlength="2" maxlength="100" />
+              </div>
+
+              <div class="field">
+                <label for="form-email" data-i18n="form_email">E-mail</label>
+                <input type="email" name="email" id="form-email" required autocomplete="email" maxlength="254" />
+              </div>
+
+              <div class="field">
+                <label for="form-message" data-i18n="form_message">Mensagem</label>
+                <textarea name="message" id="form-message" rows="5" required minlength="10" maxlength="2000"></textarea>
+              </div>
+
+              <div class="sr-honeypot" aria-hidden="true">
+                <label for="form-website">Website</label>
+                <input type="text" name="_gotcha" id="form-website" tabindex="-1" autocomplete="off" />
+              </div>
+
+              <button type="submit" class="btn btn--primary btn--full" id="form-submit">
+                <span data-i18n="form_submit">Enviar mensagem</span>
+              </button>
+
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer__inner">
+      <p class="footer__copy" data-i18n="footer_copyright">© 2026 Gabriel Matozo.</p>
+      <nav class="footer__nav" aria-label="Navegação do rodapé" data-i18n-aria="nav_footer_aria">
+        <a href="#work" data-i18n="nav_work">Atuação</a>
+        <a href="#projects" data-i18n="nav_projects">Projetos</a>
+        <a href="#experience" data-i18n="nav_experience">Experiência</a>
+        <a href="#skills" data-i18n="nav_skills">Competências</a>
+        <a href="#contact" data-i18n="nav_contact">Contato</a>
+      </nav>
+    </div>
+  </footer>
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Voltar ao topo" data-i18n-aria="aria_back_to_top">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15" /></svg>
+  </button>
+
+  <dialog class="cmd-dialog" id="cmd-dialog" aria-labelledby="cmd-title">
+    <div class="cmd-box">
+      <div class="cmd-box__head">
+        <span class="sr-only" id="cmd-title" data-i18n="cmd_title">Paleta de comandos</span>
+        <input
+          type="search"
+          id="cmd-input"
+          class="cmd-box__input"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Ir para seção, baixar CV, trocar tema..."
+          data-i18n-placeholder="cmd_placeholder"
+        />
+        <button type="button" class="cmd-box__esc" id="cmd-close" aria-label="Fechar" data-i18n-aria="aria_close_menu">ESC</button>
+      </div>
+      <ul class="cmd-list" id="cmd-list" aria-label="Comandos disponíveis" data-i18n-aria="cmd_title"></ul>
+      <div class="cmd-box__foot" data-i18n="cmd_footer_hint">↑↓ navegar · Enter selecionar · Esc fechar</div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GM">
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#0b0d10" stroke="#252b35" stroke-width="2"/>
+  <rect x="10" y="10" width="8" height="8" rx="1.5" fill="#2dd4bf"/>
+  <!-- Geometric G -->
+  <path d="M29 24H17a5 5 0 0 0-5 5v14a5 5 0 0 0 5 5h12V35h-8v4h4v5h-8a1 1 0 0 1-1-1V29a1 1 0 0 1 1-1h12v-4z" fill="#eef1f6"/>
+  <!-- Geometric M -->
+  <path d="M35 48V24h4.5l5.5 11.5L50.5 24H55v24h-4.2V32.4L46.4 41h-2.8l-4.4-8.6V48H35z" fill="#eef1f6"/>
+</svg>

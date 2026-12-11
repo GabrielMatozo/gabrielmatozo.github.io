@@ -1,0 +1,115 @@
+name: Sync GitHub Repositories
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-github-repos
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 1
+
+      - name: Fetch public non-fork repositories
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, sys, time, urllib.error, urllib.request
+          from datetime import datetime, timezone
+
+          owner = "GabrielMatozo"
+          url = f"https://api.github.com/users/{owner}/repos?type=owner&sort=pushed&per_page=100"
+          req = urllib.request.Request(
+              url,
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                  "User-Agent": "gabrielmatozo-portfolio-sync"
+              }
+          )
+
+          raw_repos = None
+          for attempt in range(2):
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      raw_repos = json.loads(resp.read().decode("utf-8"))
+                  break
+              except (urllib.error.URLError, TimeoutError) as exc:
+                  if attempt == 0:
+                      time.sleep(3)
+                  else:
+                      print(f"::warning::GitHub API temporarily unavailable: {exc}")
+                      sys.exit(0)
+
+          repos = []
+          for r in raw_repos:
+              if r.get("fork") or r.get("archived") or r.get("private"):
+                  continue
+              if r.get("name", "").lower() == owner.lower():
+                  continue
+              repos.append({
+                  "name": r["name"],
+                  "html_url": r["html_url"],
+                  "homepage": r.get("homepage") or "",
+                  "description": r.get("description") or "",
+                  "language": r.get("language") or "",
+                  "topics": (r.get("topics") or [])[:5],
+                  "stargazers_count": int(r.get("stargazers_count") or 0),
+                  "forks_count": int(r.get("forks_count") or 0),
+                  "pushed_at": (r.get("pushed_at") or r.get("updated_at") or "")[:10]
+              })
+
+          non_site = sorted(
+              [r for r in repos if r["name"].lower() != f"{owner.lower()}.github.io"],
+              key=lambda x: (x["stargazers_count"], x["pushed_at"]),
+              reverse=True
+          )
+          site_repo = [r for r in repos if r["name"].lower() == f"{owner.lower()}.github.io"]
+          ordered = (non_site + site_repo)[:6]
+
+          out_path = pathlib.Path("assets/data/repos.json")
+          prev_repos = None
+          if out_path.exists():
+              try:
+                  prev_repos = json.loads(out_path.read_text(encoding="utf-8")).get("repos")
+              except Exception:
+                  prev_repos = None
+
+          if prev_repos == ordered:
+              print("No repository changes detected; skipping write.")
+          else:
+              out = {
+                  "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                  "owner": owner,
+                  "repos": ordered
+              }
+              out_path.write_text(
+                  json.dumps(out, indent=2, ensure_ascii=False) + "\n",
+                  encoding="utf-8"
+              )
+              print(f"Updated snapshot with {len(ordered)} repo(s).")
+          PY
+
+      - name: Commit updated snapshot
+        run: |
+          if ! git diff --quiet assets/data/repos.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/data/repos.json
+            git commit -m "chore(data): atualizar repositorios publicos do GitHub"
+            git pull --rebase origin main
+            git push
+          fi

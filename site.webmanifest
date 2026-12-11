@@ -1,0 +1,21 @@
+{
+  "name": "Gabriel Matozo | Backend Python e Cibersegurança",
+  "short_name": "Gabriel Matozo",
+  "description": "Portfólio de Gabriel Matozo: desenvolvimento backend em Python, prevenção a fraudes financeiras, triagem forense e CSIRT.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "icons": [
+    {
+      "src": "/assets/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/images/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
