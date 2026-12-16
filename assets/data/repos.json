@@ -1,7 +1,24 @@
 {
-  "generated_at": "2026-12-14T23:56:47Z",
+  "generated_at": "2026-12-16T01:45:09Z",
   "owner": "GabrielMatozo",
   "repos": [
+    {
+      "name": "gronx",
+      "html_url": "https://github.com/GabrielMatozo/gronx",
+      "homepage": "",
+      "description": "Make JSON greppable — a fast, robust Rust port of gron (flatten JSON into greppable lines; reconstruct with --ungron)",
+      "language": "Rust",
+      "topics": [
+        "cli",
+        "command-line-tool",
+        "grep",
+        "gron",
+        "json"
+      ],
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2026-12-16"
+    },
     {
       "name": "gabrielmatozo.github.io",
       "html_url": "https://github.com/GabrielMatozo/gabrielmatozo.github.io",
@@ -17,7 +34,7 @@
       ],
       "stargazers_count": 0,
       "forks_count": 0,
-      "pushed_at": "2026-12-13"
+      "pushed_at": "2026-12-14"
     }
   ]
 }
