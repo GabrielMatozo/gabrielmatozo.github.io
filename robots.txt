@@ -1,5 +1,2 @@
 User-agent: *
 Allow: /
-Disallow: /assets/data/
-
-Sitemap: https://gabrielmatozo.github.io/sitemap.xml
